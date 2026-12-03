@@ -7,13 +7,18 @@ package org.threads.cinema;
 class HallUnsafe extends Hall {
     @Override
     public boolean tryBook(int seatNumber, String customer) {
-        // TODO: delegate to checkAndBook(...) without any locking
-        return false;
+        return checkAndBook(seats[seatNumber], customer);
     }
 
     @Override
     public boolean tryBook(int[] seatsToBook, String customer) {
-        // TODO: implement non-synchronized version
-        return false;
+        if (!validSeatGroup(seatsToBook)) return false;
+        for (int i : seatsToBook) {
+            if (!seats[i].isFree()) return false;
+        }
+        for (int i : seatsToBook) {
+            checkAndBook(seats[i], customer);
+        }
+        return true;
     }
 }

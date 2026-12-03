@@ -1,5 +1,7 @@
 package org.threads.cinema;
 
+import java.util.Arrays;
+
 /**
  * Base class for cinema hall implementations.
  * <p>
@@ -48,15 +50,12 @@ abstract class Hall {
      * @return {@code true} if the seat was free and was booked
      */
     protected boolean checkAndBook(Seat seat, String customer) {
-        /* TODO The "check-then-act" sequence shared by all three versions:
-         *   1. simulate a database lookup  (sleep 1 ms)
-         *   2. if the seat is free:
-         *        simulate payment          (sleep 5 ms)
-         *        mark the seat as booked by this customer
-         *        return true
-         *   3. otherwise return false
-         * Use {@code CinemaBooking.sleepMs(1)} to simulate delays
-         */
+        CinemaBooking.sleepMs(1);
+        if (seat.isFree()) {
+            CinemaBooking.sleepMs(5);
+            seat.book(customer);
+            return true;
+        }
         return false;
     }
 
@@ -73,7 +72,14 @@ abstract class Hall {
      * @return {@code true} if the group is non-empty, in range, and unique
      */
     protected boolean validSeatGroup(int[] seatsToBook) {
-        // TODO implement validation logic
+        if (seatsToBook != null && seatsToBook.length > 0 && Arrays.stream(seatsToBook).distinct().count() == seatsToBook.length) {
+            for (int i : seatsToBook) {
+                if (seatsToBook[i] < 0 || seatsToBook[i] >= seats.length) {
+                    return false;
+                }
+            }
+            return true;
+        }
         return false;
     }
 

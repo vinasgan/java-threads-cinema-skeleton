@@ -1,5 +1,7 @@
 package org.threads.cinema;
 
+import java.util.concurrent.locks.ReentrantLock;
+
 /**
  * Hall implementation that protects each seat with its own lock.
  * Group requests (all or nothing). Lock order acquisition, to avoid deadlocks,
@@ -7,7 +9,7 @@ package org.threads.cinema;
  */
 class HallPerSeatLock extends Hall {
     private final boolean orderedGroups;
-    // TODO add your fields here
+    private final ReentrantLock[] locks;
 
     /**
      * Creates a hall that acquires group locks seat-number ordering.
@@ -23,8 +25,10 @@ class HallPerSeatLock extends Hall {
      */
     HallPerSeatLock(boolean orderedGroups) {
         this.orderedGroups = orderedGroups;
-        // TODO add your code here
-
+        locks = new ReentrantLock[seats.length];
+        for (int i = 0; i < locks.length; i++) {
+            locks[i] = new ReentrantLock();
+        }
     }
 
     /**
@@ -36,8 +40,13 @@ class HallPerSeatLock extends Hall {
      */
     @Override
     public boolean tryBook(int seatNumber, String customer) {
-        // TODO add your code here
-        return false;
+        try {
+            locks[seatNumber].lock();
+            return checkAndBook(seats[seatNumber], customer);
+        }
+        finally {
+            locks[seatNumber].unlock();
+        }
     }
 
     /**
@@ -51,12 +60,23 @@ class HallPerSeatLock extends Hall {
      */
     @Override
     public boolean tryBook(int[] seatsToBook, String customer) {
-        // TODO add your code here
-        // TODO: implement method
-        //       boolean tryBook(int[] seatsToBook, String customer)
-        //       that books ALL seats or NONE.
-        //
-        // TODO: fix the problem by always locking the seat with the smaller number first.
-        return false;
+        if (!validSeatGroup(seatsToBook)) return false;
+        try {
+            for (int i : seatsToBook) {
+                locks[i].lock();
+            }
+            for (int i : seatsToBook) {
+                if (!seats[i].isFree()) return false;
+            }
+            for (int i : seatsToBook) {
+                checkAndBook(seats[i], customer);
+            }
+            return true;
+        }
+        finally {
+            for (int i : seatsToBook) {
+                locks[i].unlock();
+            }
+        }
     }
 }

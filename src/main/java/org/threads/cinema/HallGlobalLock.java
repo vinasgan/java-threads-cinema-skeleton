@@ -6,13 +6,22 @@ package org.threads.cinema;
 class HallGlobalLock extends Hall {
     @Override
     public boolean tryBook(int seatNumber, String customer) {
-        // TODO implement thread safe version
-        return false;
+        synchronized (seats) {
+            return checkAndBook(seats[seatNumber], customer);
+        }
     }
 
     @Override
     public boolean tryBook(int[] seatsToBook, String customer) {
-        // TODO implement thread safe version
-        return false;
+        if (!validSeatGroup(seatsToBook)) return false;
+        synchronized (seats) {
+            for (int i : seatsToBook) {
+                if (!seats[i].isFree()) return false;
+            }
+            for (int i : seatsToBook) {
+                checkAndBook(seats[i], customer);
+            }
+        }
+        return true;
     }
 }
